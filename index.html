@@ -304,6 +304,10 @@ select.inp{appearance:none;-webkit-appearance:none;padding-right:40px;background
   #toast{bottom:28px}
   .stickyside{position:sticky;top:12px}
 }
+/* หัวเว็บ: ชื่อห้ามถูกบีบจนน้องหมี/ปุ่มมาทับ — PC ไม่พอที่จึงซ่อนน้องหมี (มือถือยังมี), ที่แคบตัดข้อความด้วย … */
+.brand .bt{overflow:hidden}
+.brand .bt b,.brand .bt small{overflow:hidden;text-overflow:ellipsis}
+@media (min-width:900px){ .brand{flex:none} .top .bear{display:none} .tabs:not(.three) ~ .datechip{display:none} }
 @media (min-width:900px) and (max-width:1180px){ .datechip,.top .bear{display:none} .tabs button{padding:8px 12px} }
 @media (max-width:899px){
   .top .tabs{order:0} .datechip{display:none}

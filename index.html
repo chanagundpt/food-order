@@ -313,6 +313,28 @@ select.inp{appearance:none;-webkit-appearance:none;padding-right:40px;background
 @media (max-width:420px){ .brand .bt small{display:none} }
 @media (max-width:380px){ .brand .bt b{font-size:17px} .top .bear{display:none} }
 
+/* ---------- อนิเมชัน (เฉพาะเมื่อเครื่องไม่ได้ตั้ง "ลดการเคลื่อนไหว") ---------- */
+@media (prefers-reduced-motion:no-preference){
+  .a-rev{animation:aRev 1.15s cubic-bezier(.16,1,.3,1) both;animation-delay:var(--ad,0ms)}
+  @keyframes aRev{from{opacity:0;transform:translateY(22px);filter:blur(10px)}}
+  .toast{animation:aToast .75s cubic-bezier(.16,1,.3,1) both}
+  @keyframes aToast{from{opacity:0;transform:translateY(24px);filter:blur(8px)}}
+  .a-pop{display:inline-block;animation:aPop .6s cubic-bezier(.34,1.56,.64,1)}
+  @keyframes aPop{from{transform:scale(.55)}}
+  /* ปุ่ม / แท็บ / ชิป ในหน้าหลัก (ไม่รวมปุ่มในหน้าต่างกรอกข้อมูล) */
+  #view .btn,#view .chip,#view .datenav .arr,#view .ddbtn,.tabs button,.modebtn{transition:transform .35s cubic-bezier(.16,1,.3,1),box-shadow .35s,filter .35s,background-color .35s,color .35s,border-color .35s}
+  #view .btn:active{transform:translateY(3px) scale(.97)}
+  #view .chip:active,#view .datenav .arr:active,#view .ddbtn:active,.tabs button:active,.modebtn:active{transform:scale(.97)}
+  .hday,.shoprow,.pickbtn{transition:transform .4s cubic-bezier(.16,1,.3,1),box-shadow .4s}
+}
+@media (prefers-reduced-motion:no-preference) and (hover:hover) and (pointer:fine){
+  #view .btn:hover,#view .chip:hover,#view .datenav .arr:hover,.modebtn:hover{filter:drop-shadow(0 4px 8px rgba(160,120,90,.18))}
+  .tabs button:hover{filter:drop-shadow(0 3px 6px rgba(160,120,90,.16))}
+  .hday:hover,.shoprow:hover,.pickbtn:hover{transform:scale(1.03);position:relative;z-index:2}
+  .hday:hover,.pickbtn:hover{box-shadow:0 5px 0 rgba(190,150,120,.13),0 18px 34px rgba(160,120,90,.17)}
+  .shoprow:hover{box-shadow:0 10px 22px rgba(160,120,90,.15)}
+}
+
 @media print{
   body{background:#fff !important}
   .tabs,.top,.noprint,#toast,.demo-bar{display:none !important}
@@ -478,6 +500,7 @@ function askPin() {
 function savePin() { S.pin = $('#pinIn').value.trim(); LS.set('pin', S.pin); closeModal(); boot(); }
 
 function go(tab) {
+  wantAnim();
   if (tab === 'admin' && S.mode !== 'admin') tab = 'order';
   S.tab = tab;
   try { history.replaceState(null, '', '#' + tab); } catch (e) {}
@@ -487,7 +510,8 @@ function go(tab) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-function render() {
+function render() { renderView(); afterRender(); }
+function renderView() {
   const pre = !S.mode || (S.mode === 'admin' && !S.token);
   document.body.classList.toggle('pre', pre);
   $('#tabs').classList.toggle('three', S.mode !== 'admin');
@@ -525,6 +549,7 @@ function vLogin() {
     </div></div>`;
 }
 function setMode(m) {
+  wantAnim();
   S.mode = m; m ? LS.set('mode', m) : LS.del('mode');
   S.cache = {}; S.ad = null;
   if (m === 'staff') S.tab = 'order';
@@ -707,7 +732,7 @@ function mineCard(D) {
       ${canFor(o) ? `<div class="act"><button class="btn sm" onclick="editOrder(${jsq(o.orderId)})">แก้ไข</button><button class="btn sm danger" onclick="cancelOrder(${jsq(o.orderId)})">ยกเลิก</button></div>` : ''}</div>`).join('')}</div>`
     : `<div class="empty">${ART.bowl}<div class="small">ยังไม่ได้สั่งเลย เลือกเมนูได้เลยน้า~</div></div>`;
   return `<div class="card"><h2>🧾 ออเดอร์ของฉันวันนี้</h2>${list}
-    <div class="hr"></div><div class="row small"><span class="grow muted">ทุกคนสั่งแล้ว <b style="color:var(--ink)">${people}</b> คน · ${D.orders.reduce((a, o) => a + o.qty, 0)} รายการ</span><button class="btn sm" onclick="go('summary')">ดูสรุป →</button></div></div>`;
+    <div class="hr"></div><div class="row small"><span class="grow muted">ทุกคนสั่งแล้ว <b style="color:var(--ink)" data-bk="people">${people}</b> คน · ${D.orders.reduce((a, o) => a + o.qty, 0)} รายการ</span><button class="btn sm" onclick="go('summary')">ดูสรุป →</button></div></div>`;
 }
 function editOrder(id) {
   const o = (S.cache[S.today].orders || []).find(x => x.orderId === id); if (!o) return;
@@ -808,7 +833,7 @@ function vSummary() {
     return `<div class="card shopsum"><h2>🏠 ${esc(shop ? shop.name : s.name)} <span class="sub">${s.qty} รายการ</span></h2>
       ${admin ? `<div class="noprint" style="margin:-4px 0 8px"><button class="btn sm danger" onclick="cancelShopAll(${jsq(date)},${jsq(s.shopId)})">🗑 ยกเลิกออเดอร์ทั้งร้าน</button></div>` : ''}
       ${shop && shop.phone ? `<div class="tiny" style="margin:-6px 0 6px">📞 <a href="tel:${esc(shop.phone.replace(/[^\d+]/g, ''))}">${esc(shop.phone)}</a></div>` : ''}
-      ${s.items.map(it => `<div class="mi"><div class="mh"><span class="nm">${esc(it.name)}</span><span class="pr">${it.price != null ? baht(it.total) : ''}</span><span class="q">×${it.qty}</span></div>
+      ${s.items.map(it => `<div class="mi"><div class="mh"><span class="nm">${esc(it.name)}</span><span class="pr">${it.price != null ? baht(it.total) : ''}</span><span class="q" data-bk="${esc('q|' + date + '|' + s.shopId + '|' + it.name)}">×${it.qty}</span></div>
         ${noteGroups(it.people).map(g => `<div class="ngroup${g.note ? ' has-note' : ''}">${g.note ? `<span class="ngn">📝 ${esc(g.note)}</span>` : (it.people.some(o => o.note) ? '<span class="ngn plain">ธรรมดา</span>' : '')}${g.note || it.people.some(o => o.note) ? `<span class="ngq">×${g.qty}</span>` : ''}
           <div class="people">${g.people.map(o => `<span class="person">${esc(o.name)}${o.qty > 1 ? ` <b>×${o.qty}</b>` : ''}${admin ? `<button class="x noprint" title="ยกเลิกออเดอร์นี้" onclick="cancelOrder(${jsq(o.orderId)})">✕</button>` : ''}</span>`).join('')}</div></div>`).join('')}</div>`).join('')}
       <div class="shoptotal"><span>รวมร้านนี้</span><span>${baht(s.total)}${s.noPrice ? ' <span class="tiny muted">(+ไม่ระบุราคา)</span>' : ''}</span></div></div>`;
@@ -819,7 +844,7 @@ function vSummary() {
   const personCard = `<div class="card"><h2>💰 ยอดรายคน <span class="sub">${people.length} คน</span></h2><table class="ptable">${people.map(p => `<tr><td><b>${esc(p.name)}</b><div class="tiny muted">${p.items.map(o => esc(o.menuName) + (o.qty > 1 ? ' ×' + o.qty : '')).join(', ')}</div></td><td>${baht(p.total)}</td></tr>`).join('')}</table></div>`;
   return head + `<div class="sumgrid">${shopCards}${noteCard}${personCard}</div>`;
 }
-function setView(d) { if (!d) return; S.viewDate = d; render(); }
+function setView(d) { if (!d) return; S.viewDate = d; wantAnim(); render(); }
 function shiftView(n) { setView(addDays(S.viewDate || S.today, n)); }
 function summaryText(date) {
   const D = S.cache[date], groups = groupOrders(D.orders);
@@ -893,7 +918,7 @@ function dayPanel(D) {
   const list = S.shops.filter(s => (s.active || a.shopIds.includes(s.shopId)) && (!q || s.name.toLowerCase().includes(q)));
   const cnt = D.orders.reduce((x, o) => x + o.qty, 0);
   return `<div class="card"><h2>🗓️ ร้านประจำวัน</h2>
-    <input type="date" class="inp" value="${a.date}" onchange="S.adminDate=this.value;S.ad=null;render()">
+    <input type="date" class="inp" value="${a.date}" onchange="S.adminDate=this.value;S.ad=null;wantAnim();render()">
     <div class="row small" style="margin-top:6px"><span class="grow">${thDate(a.date, { weekday: 'long', day: 'numeric', month: 'long' })}</span>${a.fresh ? '<span class="tag yel">ยังไม่ได้ตั้งค่า</span>' : (() => { const n = D.day.shopIds.filter(id => confOf(D.day, id).isOpen).length; return n ? `<span class="tag mint">เปิดรับ ${n}/${D.day.shopIds.length} ร้าน</span>` : D.day.status === 'draft' ? '<span class="tag yel">รอเปิดรับ</span>' : '<span class="tag gray">ปิดรับ</span>'; })()}${cnt ? ` <span class="tag pink">${cnt} รายการ</span>` : ''}</div>
     <span class="lbl">เลือกร้านที่จะสั่งวันนี้ <span class="opt">(เลือกได้หลายร้าน)</span></span>
     ${S.shops.length > 6 ? `<input class="inp" placeholder="🔍 ค้นหาร้าน" value="${esc(S.adSearch)}" oninput="S.adSearch=this.value;renderKeep(this)" style="margin-bottom:8px">` : ''}
@@ -934,7 +959,7 @@ function roundsPanel(D) {
     else if (c.status === 'draft') { st = '<span class="rs draft">⏳ รอเปิดรับ · พนักงานยังไม่เห็น</span>'; btn = `<button class="btn sm pri openbtn" onclick="setShopStatus(${jsq(id)},'open')">🔔 เปิดรับ</button>`; }
     else { st = `<span class="rs closed">🔒 ${late ? 'เลยเวลาปิดรับแล้ว' : 'ปิดรับแล้ว'}</span>`; btn = `<button class="btn sm pri openbtn" onclick="setShopStatus(${jsq(id)},'open')">🔔 เปิดรับอีกครั้ง</button>`; }
     const cnt = D.orders.filter(o => o.shopId === id).reduce((x, o) => x + o.qty, 0);
-    return `<div class="round${c.isOpen && saved ? ' on' : ''}"><div class="rh"><b>🏠 ${esc(s.name)}</b>${st}${cnt ? `<span class="tag pink">${cnt} รายการ</span><button class="btn sm danger" style="padding:3px 10px" onclick="cancelShopAll(${jsq(a.date)},${jsq(id)})">🗑 ยกเลิกทั้งร้าน</button>` : ''}</div>
+    return `<div class="round${c.isOpen && saved ? ' on' : ''}"><div class="rh"><b>🏠 ${esc(s.name)}</b>${st}${cnt ? `<span class="tag pink" data-bk="${esc('rc|' + a.date + '|' + id)}">${cnt} รายการ</span><button class="btn sm danger" style="padding:3px 10px" onclick="cancelShopAll(${jsq(a.date)},${jsq(id)})">🗑 ยกเลิกทั้งร้าน</button>` : ''}</div>
       <div class="rb"><label class="tiny muted">ปิดรับเวลา</label><input type="time" class="inp rt" value="${esc(a.cutoffs[id] || '')}" onchange="S.ad.cutoffs[${jsq(id)}]=this.value;S.ad.dirty=true"><span class="grow"></span>${btn}</div></div>`;
   }).join('');
   const canOpenAll = day.shopIds.filter(id => !confOf(day, id).isOpen).length > 1;
@@ -966,7 +991,7 @@ function adminLogin() {
   if (!username || !password) return toast('กรอกชื่อผู้ใช้และรหัสผ่านก่อนนะ', true);
   $('#btnAdm').disabled = true;
   call('adminLogin', { username, password, remember: $('#lgRemember').checked }).then(d => {
-    S.token = d.token; S.me = d.me; LS.set('token', S.token); S.cache = {}; S.ad = null; S.tab = 'admin';
+    S.token = d.token; S.me = d.me; LS.set('token', S.token); S.cache = {}; S.ad = null; S.tab = 'admin'; wantAnim();
     return call('bootstrap', {}).then(applySync);
   }).then(() => { toast(`ยินดีต้อนรับ ${S.me.name} 🧸`); render(); }).catch(e => { toast(errMsg(e), true); const b = $('#btnAdm'); if (b) b.disabled = false; });
 }
@@ -1150,6 +1175,77 @@ async function removeMenu(id) {
 function bulkAdd() {
   const text = $('#seBulk').value; if (!text.trim()) return toast('วางรายการเมนูก่อนนะ', true);
   call('addMenusBulk', { shopId: S.se.shopId, text }).then(d => { shopResult(d); S.seBulk = false; renderShop(); toast(`เพิ่ม ${d.added} เมนู${d.updated ? ` · อัปเดต ${d.updated}` : ''} ✓`); }).catch(fail);
+}
+
+/* ================= อนิเมชัน =================
+   เล่นเฉพาะตอนข้อมูลมาครั้งแรก และตอนผู้ใช้เปลี่ยนหน้า/วัน/โหมด (wantAnim)
+   ไม่เล่นตอนบันทึก ซิงก์อัตโนมัติ หรือวาดหน้าใหม่ตามรอบ */
+const REDUCE = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+const ANIM = { pending: true, until: Date.now() + 15000, timer: 0, badges: {}, at: 0, key: '' };
+const REV_SEL = '.card,.paper,.stat,.oitem,.mi,.hday,.shoprow,.round,.roundrow,.pickbtn,.welcome .hero';
+function wantAnim() { ANIM.pending = true; ANIM.until = Date.now() + 15000; }
+function afterRender() {
+  if (REDUCE) return;
+  const view = $('#view');
+  popBadges(view);
+  const key = !S.mode ? 'welcome' : (S.mode === 'admin' && !S.token) ? 'login' : [S.mode, S.tab, S.viewDate, S.adminDate].join('|');
+  if (!ANIM.pending) {
+    // หน้าเดิมถูกวาดซ้ำระหว่างที่อนิเมชันยังเล่นอยู่ (เช่น ข้อมูลมาถึงสองรอบติดกัน) → เล่นต่อจากจุดเดิม ไม่เริ่มใหม่
+    const gone = Date.now() - ANIM.at;
+    if (key === ANIM.key && gone < 2300 && !view.querySelector('.spin')) playAnim(view, gone);
+    return;
+  }
+  if (Date.now() > ANIM.until) { ANIM.pending = false; return; }
+  if (view.querySelector('.spin')) return; // ยังโหลดอยู่ รอวาดรอบที่มีข้อมูล
+  ANIM.pending = false; ANIM.at = Date.now(); ANIM.key = key;
+  playAnim(view, 0);
+}
+function playAnim(root, gone) {
+  const els = Array.prototype.slice.call(root.querySelectorAll(REV_SEL), 0, 48);
+  els.forEach((el, i) => {
+    const d = Math.min(i, 12) * 90 - gone;
+    if (d < -1150) return; // ชิ้นนี้เล่นจบไปแล้ว
+    el.style.setProperty('--ad', d + 'ms'); el.classList.add('a-rev');
+  });
+  root.querySelectorAll('.stat b').forEach(el => countUp(el, gone));
+  clearTimeout(ANIM.timer);
+  ANIM.timer = setTimeout(() => {
+    document.querySelectorAll('.a-rev').forEach(el => { el.classList.remove('a-rev'); el.style.removeProperty('--ad'); });
+  }, Math.max(200, 3200 - gone));
+}
+// ตัวเลขวิ่ง: คงรูปแบบเดิม (สกุลเงิน จุลภาค ทศนิยม ข้อความต่อท้าย) จบที่ข้อความเดิมเป๊ะ
+function countUp(el, gone) {
+  gone = gone || 0;
+  const orig = el.textContent, m = orig.match(/\d[\d,]*(?:\.\d+)?/);
+  if (!m) return;
+  const target = Number(m[0].replace(/,/g, ''));
+  if (!target || !isFinite(target)) return; // 0 ไม่ต้องวิ่ง
+  const pre = orig.slice(0, m.index), post = orig.slice(m.index + m[0].length);
+  const dec = (m[0].split('.')[1] || '').length, comma = m[0].indexOf(',') >= 0;
+  const fmt = n => { const t = n.toFixed(dec); return comma ? t.replace(/\B(?=(\d{3})+(?!\d))/g, ',') : t; };
+  const DELAY = 250, DUR = 1600;
+  if (gone >= DELAY + DUR) return;
+  let done = false;
+  const finish = () => { if (done) return; done = true; el.textContent = orig; };
+  el.textContent = pre + fmt(0) + post;
+  const t0 = performance.now() + DELAY - gone;
+  const step = now => {
+    if (done) return;
+    const k = Math.min(1, Math.max(0, (now - t0) / DUR));
+    if (k >= 1) return finish();
+    el.textContent = pre + fmt(target * (1 - Math.pow(1 - k, 4))) + post;
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+  setTimeout(finish, DELAY + DUR + 120 - gone); // สำรอง เผื่อเบราว์เซอร์หยุด requestAnimationFrame (แอปอยู่เบื้องหลัง)
+}
+// ป้ายตัวเลขเด้งเฉพาะตอนจำนวนเปลี่ยนจากครั้งก่อน
+function popBadges(root) {
+  root.querySelectorAll('[data-bk]').forEach(el => {
+    const k = el.getAttribute('data-bk'), v = el.textContent, old = ANIM.badges[k];
+    ANIM.badges[k] = v;
+    if (old !== undefined && old !== v) { el.classList.add('a-pop'); setTimeout(() => el.classList.remove('a-pop'), 700); }
+  });
 }
 
 /* ================= modal ================= */

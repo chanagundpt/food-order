@@ -648,7 +648,8 @@ function formCard(shop, i, n, c) {
   menus.forEach(m => (cats[m.category || ''] = cats[m.category || ''] || []).push(m));
   const opt = m => `<option value="${esc(m.menuId)}"${m.menuId === f.menuId ? ' selected' : ''}>${esc(m.name)}${m.price != null ? ' — ' + baht(m.price) : ''}${m.active ? '' : ' (หมด)'}</option>`;
   const catKeys = Object.keys(cats).sort((a, b) => (a === '') - (b === ''));
-  const options = catKeys.map(k => k && catKeys.length > 1 ? `<optgroup label="${esc(k)}">${cats[k].map(opt).join('')}</optgroup>` : cats[k].map(opt).join('')).join('');
+  const grouped = catKeys.some(k => k);
+  const options = catKeys.map(k => grouped ? `<optgroup label="${esc(k || 'เมนูทั่วไป')}">${cats[k].map(opt).join('')}</optgroup>` : cats[k].map(opt).join('')).join('');
   const editing = S.editId && S.editShop === sid ? `<div class="editing">✏️ กำลังแก้ไขออเดอร์ <span class="grow"></span><button class="btn sm" onclick="cancelEdit()">ยกเลิกแก้ไข</button></div>` : '';
   const nopts = noteOptionsFor(sid, f.menuId), open = S.noteOpen === sid;
   const noteBox = nopts.length ? `<button class="ddbtn${open ? ' open' : ''}" onclick="toggleNoteDd(${jsq(sid)})">
@@ -666,7 +667,7 @@ function formCard(shop, i, n, c) {
     <label class="lbl" for="m-${i}">เลือกเมนู</label>
     <select id="m-${i}" class="inp" onchange="pickMenu(${jsq(sid)},this.value,${i})">
       <option value="">— แตะเพื่อเลือกเมนู (${menus.length} รายการ) —</option>${options}
-      ${admin ? `<option value="__other"${f.menuId === '__other' ? ' selected' : ''}>✏️ เมนูอื่น (พิมพ์เอง · ผู้ดูแล)</option>` : ''}
+      ${admin ? (grouped ? '<optgroup label="ผู้ดูแล">' : '') + `<option value="__other"${f.menuId === '__other' ? ' selected' : ''}>✏️ เมนูอื่น (พิมพ์เอง · ผู้ดูแล)</option>` + (grouped ? '</optgroup>' : '') : ''}
     </select>
     ${admin && f.menuId === '__other' ? `<div class="row" style="margin-top:8px"><input class="inp grow" id="o-${i}" placeholder="ชื่อเมนู" value="${esc(f.other)}" oninput="fm(${jsq(sid)}).other=this.value" maxlength="80">
       <input class="inp" style="width:110px" type="number" inputmode="decimal" min="0" placeholder="ราคา" value="${esc(f.otherPrice)}" oninput="fm(${jsq(sid)}).otherPrice=this.value;updPrice(${jsq(sid)},${i})"></div>

@@ -21,6 +21,7 @@
   --peach:#FCE3CC; --red:#DB6464; --redbg:#FBE4E1;
   --shadow:0 5px 0 rgba(190,150,120,.13),0 12px 26px rgba(160,120,90,.09);
   --r:22px;
+  --ctl:44px; /* ความสูงปุ่ม/ช่องที่อยู่แถวเดียวกัน: มือถือ 44 คอม 42 */
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0}
@@ -128,7 +129,7 @@ select.inp{appearance:none;-webkit-appearance:none;padding-right:40px;background
 .oneshop{display:flex;gap:10px;align-items:center;background:var(--pinkbg);border-radius:16px;padding:10px 14px}
 .oneshop b{font-size:16px}
 .stepper{display:inline-flex;align-items:center;border:2px solid var(--line);border-radius:999px;background:#fff;overflow:hidden}
-.stepper button{border:0;background:none;width:44px;height:42px;font-size:22px;color:var(--pink3);font-weight:700}
+.stepper button{border:0;background:none;width:44px;height:calc(var(--ctl) - 4px);font-size:22px;color:var(--pink3);font-weight:700}
 .stepper span{min-width:34px;text-align:center;font-weight:700;font-size:18px}
 .pricebox{margin-left:auto;text-align:right}
 .pricebox b{font-size:20px;color:var(--pink3)}
@@ -178,7 +179,9 @@ select.inp{appearance:none;-webkit-appearance:none;padding-right:40px;background
 .round .rh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .round .rh b{flex:1 1 100%;min-width:0}
 .round .rb{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
-.round .rt{width:140px;padding:7px 10px}
+.round .rt{width:140px;padding:0 10px}
+.round .rb > .inp,.round .rb > .btn{height:var(--ctl);padding-top:0;padding-bottom:0}
+.round .rb label{white-space:nowrap}
 .round .openbtn{position:relative}
 .round .openbtn.closeit{background:#fff;color:var(--red);border-color:#F3CFC9;box-shadow:0 3px 0 #F3CFC9}
 .round .live-dot.corner{top:-5px;right:-5px;width:13px;height:13px}
@@ -205,8 +208,8 @@ select.inp{appearance:none;-webkit-appearance:none;padding-right:40px;background
 
 /* ---------- summary ---------- */
 .datenav{display:flex;align-items:center;gap:8px}
-.datenav .inp{flex:1;text-align:center;font-weight:600;padding:9px 10px}
-.datenav .arr{width:42px;height:42px;border-radius:50%;border:2px solid var(--line);background:#fff;font-size:18px;color:var(--pink3);flex:none}
+.datenav .inp{flex:1;text-align:center;font-weight:600;padding:0 10px;height:var(--ctl)}
+.datenav .arr{width:var(--ctl);height:var(--ctl);border-radius:50%;border:2px solid var(--line);background:#fff;font-size:18px;color:var(--pink3);flex:none}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
 .stat{background:#fff;border:2px solid var(--line);border-radius:18px;padding:10px 6px;text-align:center}
 .stat b{display:block;font-size:22px;line-height:1.2}
@@ -251,8 +254,8 @@ select.inp{appearance:none;-webkit-appearance:none;padding-right:40px;background
 /* ---------- admin ---------- */
 .lockcard{text-align:center;padding:26px 18px}
 .lockcard svg{width:96px;height:96px}
-.sw{display:inline-flex;background:#F4ECE4;border-radius:999px;padding:4px;gap:4px}
-.sw button{border:0;background:none;border-radius:999px;padding:7px 14px;font-weight:600;color:var(--ink2)}
+.sw{display:inline-flex;background:#F4ECE4;border-radius:999px;padding:4px;gap:4px;position:relative}
+.sw button{border:0;background:none;border-radius:999px;padding:7px 14px;font-weight:600;color:var(--ink2);position:relative;z-index:1}
 .sw button.on.o{background:var(--mint2);color:#fff} .sw button.on.c{background:var(--red);color:#fff}
 .shoplist{display:flex;flex-direction:column;gap:8px}
 .shoprow{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--line);border-radius:18px;padding:10px 12px;cursor:pointer;text-align:left;width:100%}
@@ -267,29 +270,33 @@ select.inp{appearance:none;-webkit-appearance:none;padding-right:40px;background
 .ibtn{border:0;background:#F6EFE8;width:34px;height:34px;border-radius:12px;font-size:15px;flex:none}
 .medit{display:grid;grid-template-columns:1fr 90px;gap:8px;padding:10px;background:var(--pinkbg);border-radius:16px;margin:8px 0}
 .medit .full{grid-column:1/-1}
+.medit > .inp{height:var(--ctl);padding-top:0;padding-bottom:0}
+/* แถวที่มีช่องกรอก + ปุ่มอยู่ด้วยกัน: สูงเท่ากันทุกตัว */
+.ctl > .inp,.ctl > .btn{height:var(--ctl);padding-top:0;padding-bottom:0}
 .cathead{font-size:13px;font-weight:700;color:var(--pink3);margin:12px 0 2px;letter-spacing:.3px}
 
 /* ---------- modal + toast ---------- */
-.mask{position:fixed;inset:0;background:rgba(90,68,52,.35);z-index:50;display:flex;align-items:flex-end;justify-content:center;animation:fd .15s}
-.sheet{background:var(--bg);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:28px 28px 0 0;padding:18px 16px calc(22px + env(safe-area-inset-bottom));animation:up .22s ease-out}
+.mask{position:fixed;inset:0;background:rgba(90,68,52,.35);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:28px 28px 0 0;padding:18px 16px calc(22px + env(safe-area-inset-bottom))}
 .sheet .sh-h{display:flex;align-items:center;gap:10px;margin-bottom:6px}
 .sheet .sh-h h3{margin:0;font-size:19px;flex:1}
 .sheet.small{max-width:420px}
-@keyframes fd{from{opacity:0}} @keyframes up{from{transform:translateY(40px);opacity:.4}}
 #toast{position:fixed;left:50%;bottom:calc(98px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:max-content;max-width:92vw}
-.toast{background:var(--ink);color:#fff;border-radius:999px;padding:10px 18px;font-size:15px;box-shadow:0 8px 20px rgba(0,0,0,.18);animation:up .2s}
+.toast{background:var(--ink);color:#fff;border-radius:999px;padding:10px 18px;font-size:15px;box-shadow:0 8px 20px rgba(0,0,0,.18)}
 .toast.err{background:var(--red)}
 .demo-bar{background:var(--sky);color:#2F5F86;font-size:13px;text-align:center;padding:6px 10px}
 
 /* ---------- PC ---------- */
 @media (min-width:900px){
   .wrap{max-width:1120px;padding:0 28px 40px}
-  .tabs button.live::after{top:6px;right:8px}
+  .tabs button.live::after{top:1px;right:5px}
   .top{padding:20px 0 8px;gap:16px}
   .brand .mark{height:36px}
   .brand .bt b{font-size:22px}
-  .tabs{position:static;display:flex;gap:6px;background:#fffdfb;border:2px solid var(--line);border-radius:999px;padding:5px;box-shadow:var(--shadow);order:3}
-  .tabs button{flex-direction:row;gap:6px;padding:8px 16px;font-size:15px;white-space:nowrap}
+  :root{--ctl:42px}
+  .tabs{position:relative;display:flex;gap:6px;background:#fffdfb;border:2px solid var(--line);border-radius:999px;padding:3px;height:42px;box-shadow:var(--shadow);order:3}
+  .tabs button{flex-direction:row;align-items:center;gap:6px;padding:0 16px;font-size:15px;white-space:nowrap;border-radius:999px}
+  .modebtn,.datechip{height:42px;display:inline-flex;align-items:center;gap:4px}
   .modebtn{order:5}
   .top .bear{order:2}
   .tabs button .ic{font-size:18px}
@@ -308,7 +315,7 @@ select.inp{appearance:none;-webkit-appearance:none;padding-right:40px;background
 .brand .bt{overflow:hidden}
 .brand .bt b,.brand .bt small{overflow:hidden;text-overflow:ellipsis}
 @media (min-width:900px){ .brand{flex:none} .top .bear{display:none} .tabs:not(.three) ~ .datechip{display:none} }
-@media (min-width:900px) and (max-width:1180px){ .datechip,.top .bear{display:none} .tabs button{padding:8px 12px} }
+@media (min-width:900px) and (max-width:1180px){ .datechip,.top .bear{display:none} .tabs button{padding:0 12px} }
 @media (max-width:899px){
   .top .tabs{order:0} .datechip{display:none}
   .cols{display:flex;flex-direction:column} .cols > div{display:contents} .cols .paper{order:-1}
@@ -317,19 +324,41 @@ select.inp{appearance:none;-webkit-appearance:none;padding-right:40px;background
 @media (max-width:420px){ .brand .bt small{display:none} }
 @media (max-width:380px){ .brand .bt b{font-size:17px} .top .bear{display:none} }
 
-/* ---------- อนิเมชัน (เฉพาะเมื่อเครื่องไม่ได้ตั้ง "ลดการเคลื่อนไหว") ---------- */
+/* ---------- อนิเมชัน (เฉพาะเมื่อเครื่องไม่ได้ตั้ง "ลดการเคลื่อนไหว") ----------
+   ขยับแค่ opacity / transform เท่านั้น (ลื่นบนมือถือ) · ไม่เปลี่ยนสี/ขนาด/เลย์เอาต์ของธีม */
+/* แคปซูลไฮไลต์ของตัวเลือก: เป็นพื้นให้ปุ่มที่เลือก แล้วไหลจากตัวเดิมไปตัวใหม่ */
+.gpill{position:absolute;left:0;top:0;z-index:0;pointer-events:none}
+.tabs .gpill{background:var(--pinkbg);border-radius:18px}
+.tabs.glide button{z-index:1}
+.tabs.glide button.on{background:transparent}
+.sw .gpill{background:var(--mint2);border-radius:999px} .sw .gpill.c{background:var(--red)}
+.sw.glide button.on.o,.sw.glide button.on.c{background:transparent}
+@media (min-width:900px){ .tabs .gpill{border-radius:999px} }
 @media (prefers-reduced-motion:no-preference){
-  .a-rev{animation:aRev 1.15s cubic-bezier(.16,1,.3,1) both;animation-delay:var(--ad,0ms)}
-  @keyframes aRev{from{opacity:0;transform:translateY(22px);filter:blur(10px)}}
-  .toast{animation:aToast .75s cubic-bezier(.16,1,.3,1) both}
-  @keyframes aToast{from{opacity:0;transform:translateY(24px);filter:blur(8px)}}
+  .gpill.go{transition:transform .9s cubic-bezier(.16,1,.3,1),width .9s cubic-bezier(.16,1,.3,1),height .9s cubic-bezier(.16,1,.3,1);will-change:transform}
+  .tabs.glide button,.sw.glide button{transition:color .6s ease,transform .35s cubic-bezier(.16,1,.3,1)}
+  /* การ์ดเข้าหน้า: ลอยขึ้น + จางเข้า ทีละใบ (เฉพาะตอนผู้ใช้เปลี่ยนหน้า/วัน) */
+  .a-rev{animation:aRev .8s cubic-bezier(.22,1,.36,1) both;animation-delay:var(--ad,0ms);will-change:opacity,transform}
+  @keyframes aRev{from{opacity:0;transform:translate3d(0,14px,0)}to{opacity:1;transform:none}}
+  /* ห้ามกระโดด: ของที่ถูกดันไหลไปที่ใหม่ (FLIP) และของที่โผล่ใหม่จางเข้า */
+  .f-go{transition:transform .9s cubic-bezier(.16,1,.3,1) !important}
+  .f-in{animation:fIn .6s cubic-bezier(.22,1,.36,1) both}
+  @keyframes fIn{from{opacity:0;transform:translate3d(0,8px,0)}to{opacity:1;transform:none}}
+  .toast{animation:aToast .55s cubic-bezier(.22,1,.36,1) both}
+  @keyframes aToast{from{opacity:0;transform:translate3d(0,16px,0) scale(.98)}to{opacity:1;transform:none}}
   .a-pop{display:inline-block;animation:aPop .6s cubic-bezier(.34,1.56,.64,1)}
   @keyframes aPop{from{transform:scale(.55)}}
-  /* ปุ่ม / แท็บ / ชิป ในหน้าหลัก (ไม่รวมปุ่มในหน้าต่างกรอกข้อมูล) */
-  #view .btn,#view .chip,#view .datenav .arr,#view .ddbtn,.tabs button,.modebtn{transition:transform .35s cubic-bezier(.16,1,.3,1),box-shadow .35s,filter .35s,background-color .35s,color .35s,border-color .35s}
+  /* ป๊อปอัป: พื้นหลังจางเข้า กล่องลอยขึ้นเล็กน้อย (วาดเนื้อหาใหม่ในกล่องเดิมจะไม่เล่นซ้ำ) */
+  .mask{animation:fd .28s ease both}
+  .sheet{animation:aUp .5s cubic-bezier(.22,1,.36,1) both}
+  .sheet.keep{animation:none}
+  @keyframes fd{from{opacity:0}to{opacity:1}}
+  @keyframes aUp{from{opacity:0;transform:translate3d(0,18px,0) scale(.985)}to{opacity:1;transform:none}}
+  /* ปุ่ม / ชิป ในหน้าหลัก (ไม่รวมปุ่มในหน้าต่างกรอกข้อมูล) */
+  #view .btn,#view .chip,#view .datenav .arr,#view .ddbtn,.modebtn{transition:transform .35s cubic-bezier(.16,1,.3,1),background-color .35s,color .35s,border-color .35s}
   #view .btn:active{transform:translateY(3px) scale(.97)}
   #view .chip:active,#view .datenav .arr:active,#view .ddbtn:active,.tabs button:active,.modebtn:active{transform:scale(.97)}
-  .hday,.shoprow,.pickbtn{transition:transform .4s cubic-bezier(.16,1,.3,1),box-shadow .4s}
+  .hday,.shoprow,.pickbtn{transition:transform .4s cubic-bezier(.16,1,.3,1)}
 }
 @media (prefers-reduced-motion:no-preference) and (hover:hover) and (pointer:fine){
   #view .btn:hover,#view .chip:hover,#view .datenav .arr:hover,.modebtn:hover{filter:drop-shadow(0 4px 8px rgba(160,120,90,.18))}
@@ -514,7 +543,12 @@ function go(tab) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-function render() { renderView(); afterRender(); }
+function render() {
+  const view = $('#view'), k0 = viewKey(), snap = flSnap(view, '.card');
+  renderView(); afterRender(); glideTabs(true);
+  // หน้าเดิมวาดใหม่ (เลือกชิป เปิดดรอปดาวน์ ข้อมูลมาเพิ่ม ฯลฯ) → ของที่ถูกดันไหลไป ไม่กระโดด
+  if (viewKey() === k0 && !view.querySelector('.a-rev')) flPlay(snap, view, '.card');
+}
 function renderView() {
   const pre = !S.mode || (S.mode === 'admin' && !S.token);
   document.body.classList.toggle('pre', pre);
@@ -620,7 +654,7 @@ function statusCard(day) {
     const c = confOf(day, s.shopId);
     const st = c.isOpen ? `<span class="rs open"><i class="ldot"></i>เปิดรับ${c.cutoff ? ` ถึง ${c.cutoff} น.` : ''}</span>${c.cutoff ? `<span class="tiny muted">${leftText(c.cutoff)}</span>` : ''}`
       : c.status === 'draft' ? '<span class="rs draft">⏳ ยังไม่เปิดรับ</span>' : '<span class="rs closed">🔒 ปิดรับแล้ว</span>';
-    return `<div class="roundrow"><b class="grow">${esc(s.name)}</b>${st}</div>`;
+    return `<div class="roundrow" data-fk="${esc(s.shopId)}"><b class="grow">${esc(s.name)}</b>${st}</div>`;
   }).join('');
   return `<div class="card"><div class="status ${cls}"><div class="dot">${ic}${cls === 'open' ? '<span class="live-dot"></span>' : ''}</div><div class="grow"><b>${title}</b><div class="small muted">${sub}</div></div></div>
     ${rows ? `<div class="rounds">${rows}</div>` : ''}${day.note ? `<div class="announce">📢 ${esc(day.note)}</div>` : ''}</div>`;
@@ -669,7 +703,7 @@ function formCard(shop, i, n, c) {
       <option value="">— แตะเพื่อเลือกเมนู (${menus.length} รายการ) —</option>${options}
       ${admin ? (grouped ? '<optgroup label="ผู้ดูแล">' : '') + `<option value="__other"${f.menuId === '__other' ? ' selected' : ''}>✏️ เมนูอื่น (พิมพ์เอง · ผู้ดูแล)</option>` + (grouped ? '</optgroup>' : '') : ''}
     </select>
-    ${admin && f.menuId === '__other' ? `<div class="row" style="margin-top:8px"><input class="inp grow" id="o-${i}" placeholder="ชื่อเมนู" value="${esc(f.other)}" oninput="fm(${jsq(sid)}).other=this.value" maxlength="80">
+    ${admin && f.menuId === '__other' ? `<div class="row ctl" style="margin-top:8px"><input class="inp grow" id="o-${i}" placeholder="ชื่อเมนู" value="${esc(f.other)}" oninput="fm(${jsq(sid)}).other=this.value" maxlength="80">
       <input class="inp" style="width:110px" type="number" inputmode="decimal" min="0" placeholder="ราคา" value="${esc(f.otherPrice)}" oninput="fm(${jsq(sid)}).otherPrice=this.value;updPrice(${jsq(sid)},${i})"></div>
       <div class="hint">💡 ระบบจะเพิ่มเมนูนี้เข้าร้าน ครั้งหน้าเลือกจากรายการได้เลย</div>` : ''}
     <span class="lbl">จำนวน</span>
@@ -730,7 +764,7 @@ function cancelEdit() { if (S.editShop) S.forms[S.editShop] = blankForm(); S.edi
 function mineCard(D) {
   const mine = D.orders.filter(o => o.mine), canFor = o => isAdmin() || confOf(D.day, o.shopId).isOpen;
   const people = new Set(D.orders.map(o => o.name)).size;
-  const list = mine.length ? `<div class="olist">${mine.map(o => `<div class="oitem"><span class="em">🍛</span><div class="grow">
+  const list = mine.length ? `<div class="olist">${mine.map(o => `<div class="oitem" data-fk="${esc(o.orderId)}"><span class="em">🍛</span><div class="grow">
       <div class="t">${esc(o.menuName)} <span class="tag pink">×${o.qty}</span></div>
       <div class="tiny muted">${esc(o.shopName)} · ${esc(o.name)}${o.price != null ? ' · ' + baht(o.price * o.qty) : ''}</div>
       ${o.note ? `<div class="nt">📝 ${esc(o.note)}</div>` : ''}</div>
@@ -890,7 +924,7 @@ function vHistory() {
     return '<div class="spin"></div>';
   }
   const jump = `<div class="card"><h2>📅 ประวัติการสั่ง <span class="sub">${S.hist.length} วัน</span></h2>
-    <div class="row"><input type="date" class="inp grow" id="hJump" value="${S.today}"><button class="btn pri" onclick="openDay($('#hJump').value)">ดูวันนี้</button></div></div>`;
+    <div class="row ctl"><input type="date" class="inp grow" id="hJump" value="${S.today}"><button class="btn pri" onclick="openDay($('#hJump').value)">ดูวันนี้</button></div></div>`;
   if (!S.hist.length) return jump + `<div class="card empty">${ART.bunny}<b>ยังไม่มีประวัติ</b><div class="small">เริ่มสั่งวันแรกได้เลย!</div></div>`;
   return jump + `<div class="hlist">${S.hist.map(d => {
     const dt = toD(d.date);
@@ -927,7 +961,7 @@ function dayPanel(D) {
     <div class="row small" style="margin-top:6px"><span class="grow">${thDate(a.date, { weekday: 'long', day: 'numeric', month: 'long' })}</span>${a.fresh ? '<span class="tag yel">ยังไม่ได้ตั้งค่า</span>' : (() => { const n = D.day.shopIds.filter(id => confOf(D.day, id).isOpen).length; return n ? `<span class="tag mint">เปิดรับ ${n}/${D.day.shopIds.length} ร้าน</span>` : D.day.status === 'draft' ? '<span class="tag yel">รอเปิดรับ</span>' : '<span class="tag gray">ปิดรับ</span>'; })()}${cnt ? ` <span class="tag pink">${cnt} รายการ</span>` : ''}</div>
     <span class="lbl">เลือกร้านที่จะสั่งวันนี้ <span class="opt">(เลือกได้หลายร้าน)</span></span>
     ${S.shops.length > 6 ? `<input class="inp" placeholder="🔍 ค้นหาร้าน" value="${esc(S.adSearch)}" oninput="S.adSearch=this.value;renderKeep(this)" style="margin-bottom:8px">` : ''}
-    ${list.length ? `<div class="chips">${list.map(s => `<button class="chip${a.shopIds.includes(s.shopId) ? ' on' : ''}" onclick="toggleDayShop(${jsq(s.shopId)})">${a.shopIds.includes(s.shopId) ? '✓ ' : ''}${esc(s.name)}</button>`).join('')}</div>`
+    ${list.length ? `<div class="chips">${list.map(s => `<button class="chip${a.shopIds.includes(s.shopId) ? ' on' : ''}" data-fk="${esc(s.shopId)}" onclick="toggleDayShop(${jsq(s.shopId)})">${a.shopIds.includes(s.shopId) ? '✓ ' : ''}${esc(s.name)}</button>`).join('')}</div>`
       : `<div class="small muted">${S.shops.length ? 'ไม่พบร้าน' : 'ยังไม่มีร้าน — เพิ่มร้านในกล่อง "ร้านและเมนู" ก่อนนะ'}</div>`}
     <div class="row" style="margin-top:10px"><button class="btn sm" onclick="randomShop()">🎲 สุ่มร้านให้หน่อย</button>${S.lastShopIds.length ? `<button class="btn sm" onclick="useLast()">↺ ใช้ร้านเหมือนครั้งก่อน</button>` : ''}</div>
     <label class="lbl">ประกาศถึงทีม <span class="opt">(ไม่บังคับ)</span></label>
@@ -964,7 +998,7 @@ function roundsPanel(D) {
     else if (c.status === 'draft') { st = '<span class="rs draft">⏳ รอเปิดรับ · พนักงานยังไม่เห็น</span>'; btn = `<button class="btn sm pri openbtn" onclick="setShopStatus(${jsq(id)},'open')">🔔 เปิดรับ</button>`; }
     else { st = `<span class="rs closed">🔒 ${late ? 'เลยเวลาปิดรับแล้ว' : 'ปิดรับแล้ว'}</span>`; btn = `<button class="btn sm pri openbtn" onclick="setShopStatus(${jsq(id)},'open')">🔔 เปิดรับอีกครั้ง</button>`; }
     const cnt = D.orders.filter(o => o.shopId === id).reduce((x, o) => x + o.qty, 0);
-    return `<div class="round${c.isOpen && saved ? ' on' : ''}"><div class="rh"><b>🏠 ${esc(s.name)}</b>${st}${cnt ? `<span class="tag pink" data-bk="${esc('rc|' + a.date + '|' + id)}">${cnt} รายการ</span><button class="btn sm danger" style="padding:3px 10px" onclick="cancelShopAll(${jsq(a.date)},${jsq(id)})">🗑 ยกเลิกทั้งร้าน</button>` : ''}</div>
+    return `<div class="round${c.isOpen && saved ? ' on' : ''}" data-fk="${esc(id)}"><div class="rh"><b>🏠 ${esc(s.name)}</b>${st}${cnt ? `<span class="tag pink" data-bk="${esc('rc|' + a.date + '|' + id)}">${cnt} รายการ</span><button class="btn sm danger" style="padding:3px 10px" onclick="cancelShopAll(${jsq(a.date)},${jsq(id)})">🗑 ยกเลิกทั้งร้าน</button>` : ''}</div>
       <div class="rb"><label class="tiny muted">ปิดรับเวลา</label><input type="time" class="inp rt" value="${esc(a.cutoffs[id] || '')}" onchange="S.ad.cutoffs[${jsq(id)}]=this.value;S.ad.dirty=true"><span class="grow"></span>${btn}</div></div>`;
   }).join('');
   const canOpenAll = day.shopIds.filter(id => !confOf(day, id).isOpen).length > 1;
@@ -1027,7 +1061,7 @@ function openUsers() {
 }
 function renderUsers() {
   const e = S.ue;
-  const list = (S.users || []).map(u => `<div class="mrow${u.active ? '' : ' off'}"><span class="ava" style="width:38px;height:38px;border-radius:13px;background:${u.role === 'owner' ? 'var(--pinkbg)' : 'var(--sky)'};display:grid;place-items:center;flex:none">${u.role === 'owner' ? '👑' : '🧸'}</span>
+  const list = (S.users || []).map(u => `<div class="mrow${u.active ? '' : ' off'}" data-fk="${esc(u.username)}"><span class="ava" style="width:38px;height:38px;border-radius:13px;background:${u.role === 'owner' ? 'var(--pinkbg)' : 'var(--sky)'};display:grid;place-items:center;flex:none">${u.role === 'owner' ? '👑' : '🧸'}</span>
       <div class="nm"><b>${esc(u.name)}</b> <span class="tag ${u.role === 'owner' ? 'pink' : 'sky'}">${u.role === 'owner' ? 'เจ้าของระบบ' : 'ผู้ดูแล'}</span>${u.active ? '' : ' <span class="tag gray">ปิดใช้งาน</span>'}
         <div class="tiny muted">@${esc(u.username)}${u.lastLogin ? ' · เข้าล่าสุด ' + esc(u.lastLogin.slice(0, 16)) : ' · ยังไม่เคยเข้า'}</div></div>
       <button class="ibtn" title="แก้ไข" onclick="editUser(${jsq(u.username)})">✏️</button></div>`).join('');
@@ -1035,14 +1069,14 @@ function renderUsers() {
       ${e.isNew ? `<label class="lbl">ชื่อผู้ใช้ <span class="opt">(a-z 0-9 . _ - ใช้ตอนเข้าสู่ระบบ)</span></label><input id="ueUser" class="inp" autocapitalize="none" spellcheck="false" maxlength="30" placeholder="เช่น nam">` : ''}
       <label class="lbl">ชื่อที่แสดง</label><input id="ueName" class="inp" maxlength="60" value="${esc(e.name)}" placeholder="เช่น น้ำ (แผนกบัญชี)">
       <label class="lbl">${e.isNew ? 'รหัสผ่าน' : 'ตั้งรหัสผ่านใหม่'} <span class="opt">(${e.isNew ? 'อย่างน้อย 6 ตัว' : 'เว้นว่าง = ใช้รหัสเดิม'})</span></label><input id="uePass" class="inp" type="text" autocomplete="off" maxlength="60">
-      <span class="lbl">สิทธิ์</span><div class="sw"><button class="o${e.role !== 'owner' ? ' on' : ''}" onclick="S.ue.role='admin';keepUe();renderUsers()">ผู้ดูแล</button><button class="o${e.role === 'owner' ? ' on' : ''}" onclick="S.ue.role='owner';keepUe();renderUsers()">เจ้าของระบบ</button></div>
+      <span class="lbl">สิทธิ์</span><div class="sw" data-k="${esc(e.username || '_new')}"><button class="o${e.role !== 'owner' ? ' on' : ''}" onclick="S.ue.role='admin';keepUe();renderUsers()">ผู้ดูแล</button><button class="o${e.role === 'owner' ? ' on' : ''}" onclick="S.ue.role='owner';keepUe();renderUsers()">เจ้าของระบบ</button></div>
       <div class="hint">ผู้ดูแล = ตั้งร้านประจำวัน แก้ร้าน/เมนู/ออเดอร์ · เจ้าของระบบ = ทำได้ทุกอย่าง + สร้างบัญชีผู้ดูแล</div>
       ${e.isNew ? '' : `<label class="row small" style="margin-top:12px;cursor:pointer"><input type="checkbox" id="ueActive"${e.active ? ' checked' : ''} style="width:20px;height:20px;accent-color:var(--pink2)"> เปิดใช้งานบัญชีนี้</label>`}
       <div class="row" style="margin-top:14px"><button class="btn pri grow" onclick="saveUserForm()">บันทึก</button><button class="btn" onclick="S.ue=null;renderUsers()">ยกเลิก</button>${e.isNew ? '' : '<button class="btn danger" onclick="removeUser()">ลบ</button>'}</div></div>` : '';
   openModal(`<div class="sheet"><div class="sh-h"><h3>👥 บัญชีผู้ดูแล</h3><button class="btn ghost sm" onclick="closeModal()">✕</button></div>
     <div class="small muted">พนักงานทั่วไปไม่ต้องมีบัญชี — สั่งอาหารได้เลยจากโหมด "สั่งอาหาร"</div>
     <div class="card">${list || '<div class="small muted">ยังไม่มีบัญชี</div>'}
-      ${e ? '' : '<div style="margin-top:12px"><button class="btn pri big" onclick="editUser(\'\')">＋ เพิ่มบัญชีผู้ดูแล</button></div>'}</div>${form}</div>`);
+      ${e ? '' : '<div style="margin-top:12px"><button class="btn pri big" onclick="editUser(\'\')">＋ เพิ่มบัญชีผู้ดูแล</button></div>'}</div>${form}</div>`, false, true);
   if (e) setTimeout(() => { if (e.keep) { ['ueUser', 'ueName', 'uePass'].forEach(k => { const i = $('#' + k); if (i && e.keep[k] != null) i.value = e.keep[k]; }); } const f = $('#ueUser') || $('#ueName'); f && !e.keep && f.focus(); }, 30);
 }
 function keepUe() { const k = {}; ['ueUser', 'ueName', 'uePass'].forEach(id => { const i = $('#' + id); if (i) k[id] = i.value; }); S.ue.keep = k; }
@@ -1091,7 +1125,7 @@ function renderShop() {
   const cats = {};
   menus.forEach(m => (cats[m.category || ''] = cats[m.category || ''] || []).push(m));
   const keys = Object.keys(cats).sort((a, b) => (a === '') - (b === ''));
-  const mrow = m => S.meId === m.menuId ? menuEditHtml(m) : `<div class="mrow${m.active ? '' : ' off'}"><div class="nm"><b>${esc(m.name)}</b>${m.createdBy && m.createdBy !== 'ผู้ดูแล' ? ` <span class="tag sky">เพิ่มโดย ${esc(m.createdBy)}</span>` : ''}${m.active ? '' : ' <span class="tag gray">หมด</span>'}
+  const mrow = m => S.meId === m.menuId ? menuEditHtml(m) : `<div class="mrow${m.active ? '' : ' off'}" data-fk="${esc(m.menuId)}"><div class="nm"><b>${esc(m.name)}</b>${m.createdBy && m.createdBy !== 'ผู้ดูแล' ? ` <span class="tag sky">เพิ่มโดย ${esc(m.createdBy)}</span>` : ''}${m.active ? '' : ' <span class="tag gray">หมด</span>'}
         ${m.noteOptions.length && S.noteMenu !== m.menuId ? `<div class="tiny muted">📝 ${m.noteOptions.map(esc).join(' · ')}</div>` : ''}</div>
       <span class="pr">${m.price != null ? baht(m.price) : '<span class="muted tiny">-</span>'}</span>
       <button class="ibtn nb${S.noteMenu === m.menuId ? ' on' : ''}" title="ตัวเลือกหมายเหตุของเมนูนี้" onclick="S.noteMenu=S.noteMenu===${jsq(m.menuId)}?'':${jsq(m.menuId)};renderShop()">📝${m.noteOptions.length ? `<i>${m.noteOptions.length}</i>` : ''}</button>
@@ -1114,7 +1148,7 @@ function renderShop() {
         <textarea id="seBulk" class="inp" rows="7" placeholder="# ข้าว&#10;ข้าวกะเพราหมูสับ 50&#10;ข้าวผัดกุ้ง 60&#10;# เครื่องดื่ม&#10;ชาไทยเย็น 35"></textarea>
         <div style="margin-top:8px"><button class="btn mint" onclick="bulkAdd()">เพิ่มเมนูทั้งหมด</button></div></div>` : ''}</div>`
       : `<div class="card"><div class="small muted">บันทึกชื่อร้านก่อน แล้วจะเพิ่มเมนูได้ (วางทีเดียวหลายเมนูก็ได้)</div></div>`}
-  </div>`);
+  </div>`, false, true);
 }
 function menuEditHtml(m) {
   return `<div class="medit"><input id="meName" class="inp full" maxlength="80" placeholder="ชื่อเมนู" value="${esc(m.name)}">
@@ -1124,8 +1158,8 @@ function menuEditHtml(m) {
     <div class="full row"><button class="btn pri sm" onclick="saveMenuEdit(${jsq(m.menuId)},${m.active ? 'true' : 'false'})">บันทึก</button><button class="btn sm" onclick="S.meId='';renderShop()">ยกเลิก</button><span class="grow"></span>${m.menuId ? `<button class="btn sm danger" onclick="removeMenu(${jsq(m.menuId)})">ลบเมนู</button>` : ''}</div></div>`;
 }
 function noteEditorHtml(kind, id, opts) {
-  return `<div class="chips">${opts.length ? opts.map(o => `<span class="chip sm on optchip">${esc(o)}<button class="xx" title="ลบตัวเลือกนี้" onclick="removeNoteOpt('${kind}',${jsq(id)},${jsq(o)})">✕</button></span>`).join('') : '<span class="small muted">ยังไม่มีตัวเลือก</span>'}</div>
-    <div class="row" style="margin-top:8px"><input id="ne-${kind}" class="inp grow" maxlength="40" onkeydown="if(event.key==='Enter')addNoteOpt('${kind}',${jsq(id)})"><button class="btn sm pri" onclick="addNoteOpt('${kind}',${jsq(id)})">＋ เพิ่ม</button></div>
+  return `<div class="chips">${opts.length ? opts.map(o => `<span class="chip sm on optchip" data-fk="${esc(o)}">${esc(o)}<button class="xx" title="ลบตัวเลือกนี้" onclick="removeNoteOpt('${kind}',${jsq(id)},${jsq(o)})">✕</button></span>`).join('') : '<span class="small muted">ยังไม่มีตัวเลือก</span>'}</div>
+    <div class="row ctl" style="margin-top:8px"><input id="ne-${kind}" class="inp grow" maxlength="40" onkeydown="if(event.key==='Enter')addNoteOpt('${kind}',${jsq(id)})"><button class="btn sm pri" onclick="addNoteOpt('${kind}',${jsq(id)})">＋ เพิ่ม</button></div>
     <div class="hint">เพิ่มทีละหลายตัวได้ คั่นด้วย , เช่น ไข่มุก, เจลลี่, หวานน้อย</div>`;
 }
 function saveNoteOpts(kind, id, list) {
@@ -1188,12 +1222,13 @@ function bulkAdd() {
 const REDUCE = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 const ANIM = { pending: true, until: Date.now() + 15000, timer: 0, badges: {}, at: 0, key: '' };
 const REV_SEL = '.card,.paper,.stat,.oitem,.mi,.hday,.shoprow,.round,.roundrow,.pickbtn,.welcome .hero';
+function viewKey() { return !S.mode ? 'welcome' : (S.mode === 'admin' && !S.token) ? 'login' : [S.mode, S.tab, S.viewDate, S.adminDate].join('|'); }
 function wantAnim() { ANIM.pending = true; ANIM.until = Date.now() + 15000; }
 function afterRender() {
   if (REDUCE) return;
   const view = $('#view');
   popBadges(view);
-  const key = !S.mode ? 'welcome' : (S.mode === 'admin' && !S.token) ? 'login' : [S.mode, S.tab, S.viewDate, S.adminDate].join('|');
+  const key = viewKey();
   if (!ANIM.pending) {
     // หน้าเดิมถูกวาดซ้ำระหว่างที่อนิเมชันยังเล่นอยู่ (เช่น ข้อมูลมาถึงสองรอบติดกัน) → เล่นต่อจากจุดเดิม ไม่เริ่มใหม่
     const gone = Date.now() - ANIM.at;
@@ -1208,15 +1243,15 @@ function afterRender() {
 function playAnim(root, gone) {
   const els = Array.prototype.slice.call(root.querySelectorAll(REV_SEL), 0, 48);
   els.forEach((el, i) => {
-    const d = Math.min(i, 12) * 90 - gone;
-    if (d < -1150) return; // ชิ้นนี้เล่นจบไปแล้ว
+    const d = Math.min(i, 12) * 55 - gone;
+    if (d < -800) return; // ชิ้นนี้เล่นจบไปแล้ว
     el.style.setProperty('--ad', d + 'ms'); el.classList.add('a-rev');
   });
   root.querySelectorAll('.stat b').forEach(el => countUp(el, gone));
   clearTimeout(ANIM.timer);
   ANIM.timer = setTimeout(() => {
     document.querySelectorAll('.a-rev').forEach(el => { el.classList.remove('a-rev'); el.style.removeProperty('--ad'); });
-  }, Math.max(200, 3200 - gone));
+  }, Math.max(200, 2400 - gone));
 }
 // ตัวเลขวิ่ง: คงรูปแบบเดิม (สกุลเงิน จุลภาค ทศนิยม ข้อความต่อท้าย) จบที่ข้อความเดิมเป๊ะ
 function countUp(el, gone) {
@@ -1228,7 +1263,7 @@ function countUp(el, gone) {
   const pre = orig.slice(0, m.index), post = orig.slice(m.index + m[0].length);
   const dec = (m[0].split('.')[1] || '').length, comma = m[0].indexOf(',') >= 0;
   const fmt = n => { const t = n.toFixed(dec); return comma ? t.replace(/\B(?=(\d{3})+(?!\d))/g, ',') : t; };
-  const DELAY = 250, DUR = 1600;
+  const DELAY = 150, DUR = 1100;
   if (gone >= DELAY + DUR) return;
   let done = false;
   const finish = () => { if (done) return; done = true; el.textContent = orig; };
@@ -1253,9 +1288,96 @@ function popBadges(root) {
   });
 }
 
+/* ---------- แคปซูลไฮไลต์ไหล (แท็บหลัก / ปุ่มสลับสิทธิ์ในป๊อปอัป) ----------
+   แท็บหลักไม่ถูกวาดใหม่ → เลื่อนแคปซูลตัวเดิม · ปุ่มสลับในป๊อปอัปถูกวาดใหม่ → สร้างแคปซูลที่ตำแหน่งเดิมแล้วไหลไป */
+const GP = {};
+function glide(box, key, on, animate) {
+  let pill = box.querySelector(':scope > .gpill');
+  const fresh = !pill;
+  if (fresh) { pill = document.createElement('span'); pill.className = 'gpill'; pill.setAttribute('aria-hidden', 'true'); box.prepend(pill); box.classList.add('glide'); }
+  if (!on || !on.offsetWidth) { pill.style.opacity = '0'; pill.classList.remove('go'); GP[key] = null; pill._to = null; return; }
+  const to = { x: on.offsetLeft, y: on.offsetTop, w: on.offsetWidth, h: on.offsetHeight };
+  const set = r => { pill.style.width = r.w + 'px'; pill.style.height = r.h + 'px'; pill.style.transform = `translate3d(${r.x}px,${r.y}px,0)`; };
+  const from = fresh ? GP[key] : pill._to, same = r => r && r.x === to.x && r.y === to.y && r.w === to.w && r.h === to.h;
+  pill.classList.toggle('c', on.classList.contains('c'));
+  pill.style.opacity = '';
+  if (animate && from && !same(from) && !REDUCE) {
+    if (fresh) { set(from); void pill.offsetWidth; }       // เริ่มที่ตัวเดิม…
+    pill.classList.add('go'); set(to);                     // …แล้วไหลไปตัวใหม่
+  } else if (!same(pill._to) || fresh) { pill.classList.remove('go'); set(to); }
+  GP[key] = to; pill._to = to;
+}
+function glideTabs(animate) { const t = $('#tabs'); if (t) glide(t, 'tabs', t.querySelector('button.on'), animate); }
+function glideSw() { document.querySelectorAll('#modal .sw').forEach(b => glide(b, 'sw:' + (b.dataset.k || ''), b.querySelector('button.on'), true)); }
+window.addEventListener('resize', () => { glideTabs(false); glideSw(); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => glideTabs(false));
+if (window.ResizeObserver) new ResizeObserver(() => glideTabs(false)).observe($('#tabs'));
+
+/* ---------- ห้ามกระโดด (FLIP) ----------
+   ก่อนวาดใหม่จำตำแหน่ง การ์ด → ลูกของการ์ด → รายการในกลุ่ม (ชิป รอบบิล ออเดอร์) เทียบกับกล่องแม่
+   หลังวาด: ของเดิมที่ย้ายที่ → เริ่มที่ตำแหน่งเก่าแล้วไหลไป · ของที่โผล่ใหม่ (หลังผู้ใช้กด) → จางเข้า */
+const FL = { input: 0 };
+['pointerdown', 'keydown'].forEach(t => document.addEventListener(t, () => { FL.input = Date.now(); }, true));
+const FL_GROUP = '.chips,.roundsbox,.rounds,.olist';
+function flSig(el) {
+  if (el.dataset && el.dataset.fk) return 'k:' + el.dataset.fk;
+  if (el.id) return '#' + el.id;
+  const cls = Array.prototype.filter.call(el.classList, c => !/^(on|open|keep|f-.*|a-.*)$/.test(c));
+  const txt = (!cls.length || /^(row|lbl|hint)$/.test(cls[0])) ? (el.textContent || '').replace(/[\d,.:฿×]+/g, '').replace(/\s+/g, ' ').trim().slice(0, 14) : '';
+  return el.tagName + '.' + cls.join('.') + '|' + txt;
+}
+function flWalk(root, sel, fn) {
+  const cnt = {};
+  const key = (pk, el) => { const s = pk + '>' + flSig(el); cnt[s] = (cnt[s] || 0) + 1; return s + '@' + cnt[s]; };
+  root.querySelectorAll(sel).forEach(c => {
+    const ck = key('', c); fn(c, ck, null, '');
+    Array.prototype.forEach.call(c.children, ch => {
+      const k2 = key(ck, ch); fn(ch, k2, c, ck);
+      if (ch.matches(FL_GROUP)) Array.prototype.forEach.call(ch.children, g => fn(g, key(k2, g), ch, k2));
+    });
+  });
+}
+function flSnap(root, sel) {
+  if (REDUCE || !root) return null;
+  const m = new Map(), pr = new Map();
+  flWalk(root, sel, (el, k, parent) => {
+    const r = el.getBoundingClientRect(); if (!r.width && !r.height) return;
+    let p = parent ? pr.get(parent) : null; if (parent && !p) { p = parent.getBoundingClientRect(); pr.set(parent, p); }
+    m.set(k, { x: r.left - (p ? p.left : 0), y: r.top - (p ? p.top : 0) });
+  });
+  return m;
+}
+function flPlay(snap, root, sel) {
+  if (!snap || !snap.size || REDUCE || !root) return;
+  const fade = Date.now() - FL.input < 4000, moves = [], adds = [], pr = new Map();
+  flWalk(root, sel, (el, k, parent, pk) => {
+    const r = el.getBoundingClientRect(); if (!r.width && !r.height) return;
+    let p = parent ? pr.get(parent) : null; if (parent && !p) { p = parent.getBoundingClientRect(); pr.set(parent, p); }
+    const o = snap.get(k);
+    if (o) { const dx = o.x - (r.left - (p ? p.left : 0)), dy = o.y - (r.top - (p ? p.top : 0)); if (Math.abs(dx) > .5 || Math.abs(dy) > .5) moves.push([el, dx, dy]); }
+    else if (fade && (!parent || snap.has(pk))) adds.push(el);
+  });
+  if (!moves.length && !adds.length) return;
+  moves.forEach(([el, dx, dy]) => { el.style.transition = 'none'; el.style.transform = `translate3d(${dx}px,${dy}px,0)`; });
+  void root.offsetWidth;
+  moves.forEach(([el]) => { el.classList.add('f-go'); el.style.transition = ''; el.style.transform = ''; });
+  adds.forEach(el => el.classList.add('f-in'));
+  setTimeout(() => { moves.forEach(([el]) => el.classList.remove('f-go')); adds.forEach(el => el.classList.remove('f-in')); }, 1000);
+}
+
 /* ================= modal ================= */
-function openModal(html, locked) {
+// keep = วาดเนื้อหาใหม่ในป๊อปอัปเดิม: ไม่เล่นอนิเมชันเปิดซ้ำ คงตำแหน่งเลื่อน และให้ของที่ถูกดันไหลไป
+function openModal(html, locked, keep) {
+  const mask = $('#modal .mask'), old = mask && mask.firstElementChild;
+  if (keep && old && old.classList.contains('sheet')) {
+    const top = old.scrollTop, snap = flSnap(old, ':scope > *');
+    mask.innerHTML = html;
+    const sh = mask.firstElementChild;
+    if (sh) { sh.classList.add('keep'); sh.scrollTop = top; glideSw(); flPlay(snap, sh, ':scope > *'); }
+    return;
+  }
   $('#modal').innerHTML = `<div class="mask" ${locked ? '' : 'onclick="if(event.target===this)closeModal()"'}>${html}</div>`;
+  glideSw();
 }
 function closeModal() { $('#modal').innerHTML = ''; }
 function confirmBox(msg, ok) {

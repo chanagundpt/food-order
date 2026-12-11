@@ -956,7 +956,8 @@ function vAdmin() {
   if (!isAdmin()) return vLogin();
   const date = S.adminDate || S.today, D = S.cache[date];
   if (!D) { load(date).then(render, fail); return '<div class="spin"></div>'; }
-  if (!S.ad || S.ad.date !== date) {
+  // ยังไม่ได้แก้อะไร (dirty=false) → ตามข้อมูลล่าสุดเสมอ ไม่งั้นถ้าผู้ดูแลอีกคน/อีกเครื่องเพิ่มร้านไว้ กด "เปิดรับ" จากหน้านี้จะส่งรายชื่อร้านเก่าไปทับ
+  if (!S.ad || S.ad.date !== date || !S.ad.dirty) {
     const cut = {};
     D.day.shopIds.forEach(id => { cut[id] = confOf(D.day, id).cutoff || ''; });
     S.ad = { date, shopIds: D.day.shopIds.slice(), cutoffs: cut, note: D.day.note || '', fresh: D.day.status === 'none', dirty: false };
@@ -980,7 +981,7 @@ function dayPanel(D) {
       : `<div class="small muted">${S.shops.length ? 'ไม่พบร้าน' : 'ยังไม่มีร้าน — เพิ่มร้านในกล่อง "ร้านและเมนู" ก่อนนะ'}</div>`}
     <div class="row" style="margin-top:10px"><button class="btn sm" onclick="randomShop()">🎲 สุ่มร้านให้หน่อย</button>${S.lastShopIds.length ? `<button class="btn sm" onclick="useLast()">↺ ใช้ร้านเหมือนครั้งก่อน</button>` : ''}</div>
     <label class="lbl">ประกาศถึงทีม <span class="opt">(ไม่บังคับ)</span></label>
-    <input class="inp" maxlength="200" placeholder="เช่น วันนี้ร้านส่งช้า สั่งก่อน 10 โมงนะ" value="${esc(a.note)}" oninput="S.ad.note=this.value">
+    <input class="inp" maxlength="200" placeholder="เช่น วันนี้ร้านส่งช้า สั่งก่อน 10 โมงนะ" value="${esc(a.note)}" oninput="S.ad.note=this.value;S.ad.dirty=true">
     <div style="margin-top:14px"><button class="btn mint big" onclick="saveDay()">บันทึกร้านประจำวัน ✓</button></div>
     ${roundsPanel(D)}</div>`;
 }

@@ -429,7 +429,7 @@ const S = {
   tab: 'order', today: '', cache: {}, loading: {}, shops: [], menus: [], rev: '', version: '',
   viewDate: '', adminDate: '', hist: null, lastShopIds: [],
   forms: {}, editId: '', editShop: '', noteOpen: '', noteMenu: '', busy: false,
-  ad: null, adSearch: '', se: null, meId: '', wseq: 0,
+  ad: null, adSearch: '', se: null, meId: '', wseq: 0, dayTried: '',
 };
 LS.set('device', S.deviceId);
 
@@ -442,6 +442,7 @@ function baht(n) { return '฿' + Number(n || 0).toLocaleString('th-TH', { maxim
 function toD(iso) { return new Date(iso + 'T00:00:00'); }
 function thDate(iso, o) { return toD(iso).toLocaleDateString('th-TH-u-ca-gregory', o || { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }); }
 function addDays(iso, n) { const d = toD(iso); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function bkkDate() { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); }
 function bkkHM() { return new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Bangkok', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date()); }
 function minsLeft(cut) { if (!cut) return null; const [h, m] = bkkHM().split(':').map(Number), [ch, cm] = cut.split(':').map(Number); return ch * 60 + cm - (h * 60 + m); }
 function confOf(day, id) { return (day.shops || []).find(x => x.shopId === id) || { shopId: id, cutoff: day.cutoff, status: day.status, isOpen: day.isOpen }; }
@@ -492,7 +493,16 @@ function fail(e) {
   if (m === 'ADMIN_REQUIRED') render();
 }
 function applySync(d) {
-  if (d.today) S.today = d.today;
+  if (d.today && d.today !== S.today) {
+    // เปิดหน้าค้างข้ามคืน: หน้าที่ค้างอยู่ที่ "วันนี้" (เมื่อวาน) ต้องตามมาวันใหม่ด้วย ไม่งั้นผู้ดูแลจะตั้งร้านลงวันเก่า
+    const old = S.today; S.today = d.today;
+    if (old) {
+      if (S.viewDate === old) S.viewDate = d.today;
+      if (S.adminDate === old) { S.adminDate = d.today; S.ad = null; }
+      S.editId = ''; S.editShop = '';
+    }
+    $('#dateChip').textContent = thDate(S.today, { weekday: 'long', day: 'numeric', month: 'short' });
+  }
   if (d.version) S.version = d.version;
   if (d.day) S.cache[d.day.date] = { day: d.day, orders: d.orders || [], at: Date.now() };
   if (d.shops) { S.shops = d.shops.shops; S.menus = d.shops.menus; }
@@ -516,7 +526,6 @@ function boot() {
   call('bootstrap', {}).then(d => {
     applySync(d);
     S.viewDate = S.today; S.adminDate = S.today;
-    $('#dateChip').textContent = thDate(S.today, { weekday: 'long', day: 'numeric', month: 'short' });
     const h = (location.hash || '').slice(1);
     if (['order', 'summary', 'history', 'admin'].includes(h)) S.tab = h;
     else if (isAdmin()) S.tab = 'admin';
@@ -1402,10 +1411,19 @@ setInterval(() => {
   if (S.tab === 'history' || (S.tab === 'admin' && !isAdmin())) return;
   load(date).then(() => { if (!typing() && !$('#modal').innerHTML) render(); }).catch(() => {});
 }, 20000);
+// เปิดหน้าค้างข้ามคืน (วันที่ไทยในเครื่องไม่ตรงกับ S.today) → ขอวันที่ใหม่จากเซิร์ฟเวอร์ 1 ครั้ง
+function dayCheck() {
+  const now = bkkDate();
+  if (!S.today || now === S.today || now === S.dayTried || S.busy) return false;
+  S.dayTried = now;
+  call('bootstrap', {}).then(d => { applySync(d); if (!typing() && !$('#modal').innerHTML) render(); }).catch(() => { S.dayTried = ''; });
+  return true;
+}
 setInterval(() => { // อัปเดตเวลาถอยหลังทุกนาที
+  if (dayCheck()) return;
   if (S.tab === 'order' && !typing() && !$('#modal').innerHTML && S.today) render();
 }, 60000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden && S.today) load(S.today).then(() => { if (!typing()) render(); }).catch(() => {}); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && S.today && !dayCheck()) load(S.today).then(() => { if (!typing()) render(); }).catch(() => {}); });
 
 boot();
 </script>

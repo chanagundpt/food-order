@@ -429,7 +429,7 @@ const S = {
   tab: 'order', today: '', cache: {}, loading: {}, shops: [], menus: [], rev: '', version: '',
   viewDate: '', adminDate: '', hist: null, lastShopIds: [],
   forms: {}, editId: '', editShop: '', noteOpen: '', noteMenu: '', busy: false,
-  ad: null, adSearch: '', se: null, meId: '',
+  ad: null, adSearch: '', se: null, meId: '', wseq: 0,
 };
 LS.set('device', S.deviceId);
 
@@ -458,10 +458,14 @@ function toast(msg, err) {
 function typing() { const a = document.activeElement; return a && /INPUT|TEXTAREA|SELECT/.test(a.tagName) && a.closest('#view'); }
 
 /* ================= เชื่อมต่อ ================= */
+const READS = ['sync', 'bootstrap', 'listDays', 'listUsers'];
 function call(fn, args) {
+  const write = !READS.includes(fn);
+  if (write) S.wseq++; // นับการบันทึก: คำตอบ sync ที่ขอไว้ก่อน/ระหว่างบันทึก ถือว่าเก่า (ดู load)
   args = Object.assign({ token: S.mode === 'admin' ? S.token : '', pin: S.pin, deviceId: S.deviceId, rev: S.rev }, args || {});
   return new Promise((resolve, reject) => {
     const done = r => {
+      if (write) S.wseq++;
       if (r && r.ok) return resolve(r.data);
       const msg = (r && r.error) || 'เกิดข้อผิดพลาด';
       if (msg === 'ADMIN_REQUIRED' && S.mode === 'admin') { S.token = ''; S.me = null; LS.del('token'); }
@@ -499,7 +503,9 @@ function applySync(d) {
 }
 function load(date) {
   if (S.loading[date]) return S.loading[date];
-  const p = call('sync', { date }).then(d => { applySync(d); return d; }).finally(() => { delete S.loading[date]; });
+  const w = S.wseq;
+  // ถ้ามีการบันทึก (สั่ง/ยกเลิก/ตั้งร้าน) แทรกเข้ามาระหว่างรอ คำตอบนี้อาจเป็นข้อมูลก่อนบันทึก → ทิ้ง ไม่ให้ทับข้อมูลใหม่
+  const p = call('sync', { date }).then(d => { if (w === S.wseq) applySync(d); return d; }).finally(() => { delete S.loading[date]; });
   S.loading[date] = p;
   return p;
 }

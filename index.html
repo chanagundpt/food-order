@@ -693,7 +693,7 @@ function formUnit(f) {
 function formCard(shop, i, n, c) {
   const sid = shop.shopId, f = fm(sid), admin = isAdmin();
   const menus = menusOf(sid).filter(m => m.active || admin || m.menuId === f.menuId);
-  const cats = {};
+  const cats = Object.create(null);
   menus.forEach(m => (cats[m.category || ''] = cats[m.category || ''] || []).push(m));
   const opt = m => `<option value="${esc(m.menuId)}"${m.menuId === f.menuId ? ' selected' : ''}>${esc(m.name)}${m.price != null ? ' — ' + baht(m.price) : ''}${m.active ? '' : ' (หมด)'}</option>`;
   const catKeys = Object.keys(cats).sort((a, b) => (a === '') - (b === ''));
@@ -843,9 +843,9 @@ function saveName() { S.name = $('#nmIn').value.trim(); LS.set('name', S.name); 
 
 /* ================= แท็บ: สรุป ================= */
 function groupOrders(orders) {
-  const shops = {};
+  const shops = Object.create(null); // ไม่ใช้ {} เพราะชื่อ/เมนูอย่าง "constructor" จะชนกับของในตัว แล้วหน้าสรุปพัง
   orders.forEach(o => {
-    const s = shops[o.shopId] || (shops[o.shopId] = { shopId: o.shopId, name: o.shopName, qty: 0, total: 0, noPrice: false, items: {} });
+    const s = shops[o.shopId] || (shops[o.shopId] = { shopId: o.shopId, name: o.shopName, qty: 0, total: 0, noPrice: false, items: Object.create(null) });
     const k = o.menuName.trim().toLowerCase();
     const it = s.items[k] || (s.items[k] = { name: o.menuName, price: o.price, qty: 0, total: 0, people: [] });
     it.qty += o.qty; s.qty += o.qty;
@@ -857,12 +857,12 @@ function groupOrders(orders) {
 // รวมคนที่หมายเหตุเหมือนกัน (ไม่สนลำดับคำ/ช่องว่าง/จุลภาค) — ธรรมดาก่อน แล้วเรียงตามจำนวนมากไปน้อย
 function noteKey(n) { return String(n || '').split(/[\s,]+/).map(s => s.trim().toLowerCase()).filter(Boolean).sort().join(' '); }
 function noteGroups(people) {
-  const m = {};
+  const m = Object.create(null);
   people.forEach(o => { const k = noteKey(o.note); const g = m[k] || (m[k] = { note: (o.note || '').trim(), qty: 0, people: [] }); g.qty += o.qty; g.people.push(o); });
   return Object.keys(m).map(k => m[k]).sort((a, b) => (!!a.note - !!b.note) || b.qty - a.qty || a.note.localeCompare(b.note, 'th'));
 }
 function byPerson(orders) {
-  const p = {};
+  const p = Object.create(null);
   orders.forEach(o => { const x = p[o.name] || (p[o.name] = { name: o.name, items: [], total: 0 }); x.items.push(o); x.total += (o.price || 0) * o.qty; });
   return Object.values(p).sort((a, b) => a.name.localeCompare(b.name, 'th'));
 }
@@ -908,7 +908,7 @@ function summaryText(date) {
     const shop = shopById(s.shopId);
     t += `\n🏠 ${shop ? shop.name : s.name} (${s.qty} รายการ)\n`;
     s.items.forEach(it => {
-      t += `• ${it.name} x${it.qty}${it.price != null ? ` = ${it.total}฿` : ''}\n`;
+      t += `• ${it.name} x${it.qty}${it.price != null ? ` = ${(Math.round(it.total * 100) / 100).toLocaleString('th-TH')}฿` : ''}\n`;
       const groups = noteGroups(it.people), anyNote = groups.some(g => g.note);
       groups.forEach(g => {
         const names = g.people.map(o => o.name + (o.qty > 1 ? ' x' + o.qty : '')).join(', ');
@@ -1137,7 +1137,7 @@ function openShop(id) {
 }
 function renderShop() {
   const e = S.se, menus = e.shopId ? menusOf(e.shopId) : [];
-  const cats = {};
+  const cats = Object.create(null);
   menus.forEach(m => (cats[m.category || ''] = cats[m.category || ''] || []).push(m));
   const keys = Object.keys(cats).sort((a, b) => (a === '') - (b === ''));
   const mrow = m => S.meId === m.menuId ? menuEditHtml(m) : `<div class="mrow${m.active ? '' : ' off'}" data-fk="${esc(m.menuId)}"><div class="nm"><b>${esc(m.name)}</b>${m.createdBy && m.createdBy !== 'ผู้ดูแล' ? ` <span class="tag sky">เพิ่มโดย ${esc(m.createdBy)}</span>` : ''}${m.active ? '' : ' <span class="tag gray">หมด</span>'}
